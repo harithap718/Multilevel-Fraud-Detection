@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="/static/style.css">
+<title>Analyze</title>
+
+<script>
+function showLoader() {
+    document.getElementById("loader").style.display = "block";
+}
+</script>
+
+</head>
+
+<body>
+
+<nav>
+<a href="/">Home</a>
+<a href="/analyze">Analyze</a>
+<a href="/about">About</a>
+<a href="/analytics">Analytics</a>
+</nav>
+
+<section>
+<h2>Analyze Website</h2>
+
+<form method="POST" onsubmit="showLoader()">
+<input type="text" name="url" placeholder="https://example.com" required>
+<button type="submit">Analyze</button>
+</form>
+
+<div id="loader" class="loader"></div>
+
+{% if result %}
+<hr>
+
+<!-- ML Prediction -->
+<h3 class="{% if result.prediction == 'Phishing' %}danger{% else %}safe{% endif %}">
+{% if result.prediction == 'Phishing' %}
+
+{% else %}
+{% endif %}
+ML Prediction: {{result.prediction}} ({{result.confidence}}%)
+</h3>
+<p><strong>Fraud Probability Score:</strong> {{result.fraud_score}}%</p>
+<p><strong>Domain Age:</strong> {{result.whois}}</p>
+<p><strong>SSL Status:</strong> {{result.ssl}}</p>
+<p><strong>WHOIS:</strong> {{result.whois}}</p>
+
+<!-- Risk Badge -->
+<div class="
+{% if result.risk == 'HIGH' %}
+badge high
+{% elif result.risk == 'MEDIUM' %}
+badge medium
+{% else %}
+badge low
+{% endif %}
+">
+{{result.risk}} RISK
+</div>
+
+<!-- Risk Meter -->
+<div class="meter">
+<div class="meter-fill 
+{% if result.risk == 'HIGH' %}
+high-fill
+{% elif result.risk == 'MEDIUM' %}
+medium-fill
+{% else %}
+low-fill
+{% endif %}
+" style="width:
+{% if result.risk == 'HIGH' %}90%
+{% elif result.risk == 'MEDIUM' %}60%
+{% else %}30%
+{% endif %}
+;">
+</div>
+</div>
+
+<!-- MODEL PERFORMANCE SECTION -->
+<hr>
+<h3>Model Performance</h3>
+
+<p><strong>Accuracy:</strong> {{metrics.accuracy}}%</p>
+<p><strong>Precision:</strong> {{metrics.precision}}%</p>
+<p><strong>Recall:</strong> {{metrics.recall}}%</p>
+<p><strong>F1 Score:</strong> {{metrics.f1}}%</p>
+
+<h4>Confusion Matrix</h4>
+<img src="{{ url_for('static', filename='confusion_matrix.png') }}" 
+     style="width:400px; border-radius:10px; margin:20px 0;">
+<h4>Feature Importance</h4>
+<img src="{{ url_for('static', filename='feature_importance.png') }}"
+     style="width:500px; border-radius:10px; margin:20px 0;">
+<!-- CONTENT FINDINGS -->
+<h4>Content Findings:</h4>
+
+{% if result.findings and result.findings|length > 0 %}
+<ul>
+{% for f in result.findings %}
+<li> {{f}}</li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="safe">No suspicious content detected.</p>
+{% endif %}
+
+<h4>Detected Profile Links:</h4>
+
+{% if result.profiles and result.profiles|length > 0 %}
+<ul>
+{% for p in result.profiles %}
+<li>{{p}}</li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="safe">No profile-like links detected.</p>
+{% endif %}
+
+{% endif %}
+
+</section>
+
+</body>
+</html>

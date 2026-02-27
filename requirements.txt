@@ -1,0 +1,9 @@
+flask
+pandas
+scikit-learn
+numpy
+joblib
+requests
+beautifulsoup4
+python-whois
+dnspython
